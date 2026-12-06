@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#325f80">
+<title>Almailem ERP</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<style>
+:root{--b:#34607f;--bg:#f4f5f3;--c:#fff;--t:#1c2630;--m:#68757f;--ok:#1d7a4b;--no:#b13a30;--ln:#dfe2de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 Cairo,Tahoma,"Segoe UI",sans-serif;padding-bottom:76px}
+body.dark{background:#12181d;padding-bottom:0}
+header{background:var(--b);color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header img{height:34px;background:#fff;border-radius:6px;padding:2px}
+header b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header select{width:auto;max-width:40%;padding:6px}
+header button{padding:6px 10px;font-size:12px;background:#ffffff26}
+select,input,button,textarea{font:inherit}
+select,input,textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--t)}
+input[type=checkbox]{width:auto}
+main{padding:12px;max-width:820px;margin:auto}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{font-size:12px;color:var(--m)}
+.v{font-size:22px;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.row:last-child{border:0}
+button{border:0;border-radius:8px;padding:10px 16px;background:var(--b);color:#fff;cursor:pointer}
+button.s{background:#e7eae6;color:var(--t)}
+button:disabled{opacity:.6}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;overflow-x:auto;background:#fff;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1 0 auto;background:none;color:var(--m);border-radius:0;padding:13px 14px;font-size:13px;white-space:nowrap}
+nav .on{color:var(--b);font-weight:700;box-shadow:inset 0 3px 0 var(--b)}
+label{display:block;font-size:12px;color:var(--m);margin:9px 0 3px}
+a{color:var(--b);cursor:pointer;font-size:12px}
+.ok{color:var(--ok)}.no{color:var(--no)}.amt{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--ln);border-radius:10px;padding:0 8px;color:var(--m)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:9px 4px}
+.mx{overflow-x:auto}.mx table{border-collapse:collapse;width:100%;font-size:12px}.mx td,.mx th{border:1px solid var(--ln);padding:4px;text-align:center}.mx td:first-child{text-align:right;white-space:nowrap}.mx .chg{background:#fff3cd}
+#toast{position:fixed;bottom:90px;inset-inline:20px;background:#1c2630;color:#fff;padding:10px 14px;border-radius:8px;text-align:center;display:none;z-index:9}
+.lg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lg .box{width:100%;max-width:400px;background:#1c232b;border:1px solid #2b3540;border-radius:16px;padding:28px 22px;text-align:center;color:#e8edf1}
+.lg .lgo{width:104px;height:150px;margin:0 auto 14px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.lg .lgo img{max-width:80%;max-height:86%}
+.lg h2{margin:6px 0 2px;font-size:22px}
+.lg .ver{color:#6f8090;font-size:12px;margin-bottom:18px}
+.lg input,.lg select{background:#12181d;border:1px solid #2f3b47;color:#e8edf1;margin-bottom:10px}
+.lg input[type=email],.lg input[type=password]{text-align:left;direction:ltr}
+.lg button{width:100%;background:#6fa8c8;color:#0d1b26;font-weight:700;padding:13px}
+.lg .er{color:#e58b84;font-size:14px;margin-top:12px;min-height:22px}
+.lg .sw{color:#9fb0bd;font-size:13px;cursor:pointer;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div>
+<script>
+/* ===== الإعدادات ===== */
+const SB_URL='https://odgjvbemekxlwyskjzts.supabase.co';
+let SB_KEY='__SB_KEY__';
+const VER='Almailem ERP v0.1 · 2026-12-06';
+const DEF_LOGO='data:image/png;base64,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';
+try{if(!SB_KEY||SB_KEY.startsWith('__'))SB_KEY=localStorage.getItem('sbk')||''}catch(e){}
+const KEY_OK=!!SB_KEY;
+const sb=KEY_OK?supabase.createClient(SB_URL,SB_KEY):null;
+
+/* ===== ثوابت ===== */
+const MODS=[['projects','المشاريع'],['parties','الجهات (عملاء/موردين/مقاولين)'],['categories','التصنيفات'],['accounts','الخزائن والبنوك'],['expenses','المصروفات'],['income','الإيرادات'],['contracts','العقود'],['extracts','المستخلصات'],['boq','جدول الكميات'],['budgets','الميزانيات'],['purchases','المشتريات'],['inventory','المخازن'],['letters','الكتب'],['reports','التقارير'],['settings','إعدادات الشركة'],['members','المستخدمون والصلاحيات'],['audit','سجل التعديلات']];
+const ACTS=[['view','عرض'],['create','إضافة'],['edit','تعديل'],['delete','حذف'],['approve','اعتماد'],['export','تصدير']];
+const COUNTRIES=[['KW','الكويت','KWD'],['EG','مصر','EGP'],['SA','السعودية','SAR'],['AE','الإمارات','AED'],['QA','قطر','QAR'],['BH','البحرين','BHD'],['OM','عمان','OMR']];
+const DEC={KWD:3,BHD:3,OMR:3};
+const STAT={planning:'تخطيط',active:'جاري',on_hold:'متوقف',completed:'مكتمل',canceled:'ملغي'};
+const MSG=[[/Invalid login/i,'البريد أو كلمة السر غير صحيحة'],[/Email not confirmed/i,'لازم تأكد بريدك الإلكتروني الأول من رسالة التأكيد'],[/already registered/i,'البريد ده مسجّل قبل كده، سجّل الدخول'],[/row-level security|not allowed|permission denied/i,'ليس لديك صلاحية لهذا الإجراء'],[/cannot modify your own/i,'لا يمكنك تعديل عضويتك بنفسك'],[/only owner/i,'فقط المالك يستطيع تعديل المالكين'],[/at least one owner/i,'لازم يفضل مالك واحد على الأقل'],[/duplicate key|unique/i,'القيمة موجودة بالفعل'],[/foreign key/i,'العنصر مستخدم في مكان آخر ولا يمكن حذفه'],[/Password should be/i,'كلمة السر ضعيفة (6 حروف على الأقل)']];
+
+/* ===== أدوات ===== */
+const $=s=>document.querySelector(s),
+  esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tr=m=>{for(const [r,t] of MSG)if(r.test(m))return t;return m};
+const err=e=>{if(e){alert(tr(e.message||String(e)));return true}return false};
+const toast=t=>{const d=$('#toast');if(!d)return;d.textContent=t;d.style.display='block';setTimeout(()=>d.style.display='none',2200)};
+const today=()=>new Date().toISOString().slice(0,10);
+
+/* ===== الحالة ===== */
+const S={user:null,profile:null,mems:[],cid:null,tab:'home',sub:'users',loading:true,newco:false,P:[],st:{},tax:[],team:null,pform:null,pe:null,re:null,authMode:'login',msg:''};
+const CUR=()=>S.mems.find(m=>m.company_id===S.cid)||null;
+const CO=()=>CUR()?CUR().companies:null;
+const fmt=n=>{const c=(CO()||{}).currency||'KWD',d=DEC[c]??2;return (+n||0).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+c};
+const inObj=(o,m,a)=>Array.isArray((o||{})[m])&&o[m].includes(a);
+function can(m,a){const M=CUR();if(!M)return false;const r=M.roles||{};if(r.key==='owner')return true;if(inObj(M.revokes,m,a))return false;if(inObj(M.grants,m,a))return true;return inObj(r.permissions,m,a)}
+
+/* ===== التشغيل والتحميل ===== */
+async function boot(){
+  if(!KEY_OK){S.loading=false;return render()}
+  const {data}=await sb.auth.getSession();
+  S.user=data.session?data.session.user:null;
+  if(S.user)await loadAll();
+  S.loading=false;render();
+}
+async function loadAll(){
+  await sb.rpc('accept_invitations');
+  const pr=await sb.from('profiles').select('*').eq('id',S.user.id).maybeSingle();S.profile=pr.data;
+  const m=await sb.from('company_members').select('*, companies(*), roles(*)').eq('user_id',S.user.id).eq('active',true);
+  if(err(m.error))return;
+  S.mems=(m.data||[]).filter(x=>x.companies);
+  let saved=null;try{saved=localStorage.getItem('cid')}catch(e){}
+  if(!S.mems.find(x=>x.company_id===S.cid))S.cid=(S.mems.find(x=>x.company_id===saved)||S.mems[0]||{}).company_id||null;
+  await loadCompany();
+}
+async function loadCompany(){
+  S.P=[];S.st={};S.tax=[];S.team=null;
+  if(!S.cid)return;
+  const jobs=[];
+  if(can('projects','view'))jobs.push(sb.from('projects').select('*').eq('company_id',S.cid).is('deleted_at',null).order('created_at',{ascending:false}).then(r=>{if(!r.error)S.P=r.data||[]}));
+  jobs.push(sb.from('company_settings').select('*').eq('company_id',S.cid).maybeSingle().then(r=>{S.st=r.data||{}}));
+  jobs.push(sb.from('tax_rates').select('*').eq('company_id',S.cid).then(r=>{S.tax=r.data||[]}));
+  await Promise.all(jobs);
+}
+
+/* ===== العرض ===== */
+function render(){
+  const A=$('#app');
+  document.body.classList.toggle('dark',!KEY_OK||!S.user||!S.mems.length||S.newco);
+  if(!KEY_OK){A.innerHTML=setupV();return}
+  if(S.loading){A.innerHTML='<div class="lg"><div class="box">جاري التحميل...</div></div>';return}
+  if(!S.user){A.innerHTML=authV();return}
+  if(!S.mems.length||S.newco){A.innerHTML=newCoV();return}
+  const co=CO(),logo=S.st.logo||DEF_LOGO;
+  const tabs=[['home','الرئيسية',true],['projects','المشاريع',can('projects','view')],['team','المستخدمون',can('members','view')],['set','الإعدادات',can('settings','view')]].filter(t=>t[2]);
+  if(!tabs.find(t=>t[0]===S.tab))S.tab='home';
+  const V={home:homeV,projects:projV,team:teamV,set:setV};
+  A.innerHTML=`<header><img src="${logo}" alt=""><b>${esc(co.name)}</b>${S.mems.length>1?`<select onchange="switchCo(this.value)" aria-label="الشركة">${S.mems.map(m=>`<option value="${m.company_id}" ${m.company_id===S.cid?'selected':''}>${esc(m.companies.name)}</option>`).join('')}<option value="new">+ شركة جديدة</option></select>`:''}<button onclick="out()">خروج</button></header><main>${V[S.tab]()}</main><nav>${tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</nav>`;
+}
+function setupV(){return `<div class="lg"><div class="box"><div class="lgo"><img src="${DEF_LOGO}" alt=""></div><h2>إعداد الاتصال</h2><div class="ver">${VER}</div><p style="font-size:13px;color:#9fb0bd">الصق المفتاح العام (publishable key) من Supabase: Project Settings ← API Keys. المفتاح اللي بيبدأ بـ sb_publishable_ فقط.</p><input id="kk" placeholder="sb_publishable_..." style="direction:ltr;text-align:left"><button onclick="saveKey()">حفظ</button></div></div>`}
+function saveKey(){const k=$('#kk').value.trim();if(!/^sb_publishable_/.test(k))return alert('لازم المفتاح يبدأ بـ sb_publishable_ (ماتستخدمش secret أو service_role)');try{localStorage.setItem('sbk',k)}catch(e){}location.reload()}
+function authV(){
+  const su=S.authMode==='signup';
+  return `<div class="lg"><div class="box"><div class="lgo"><img src="${DEF_LOGO}" alt=""></div><h2>${su?'إنشاء حساب':'تسجيل الدخول'}</h2><div class="ver">${VER}</div>${su?'<input id="fn" placeholder="الاسم الكامل" autocomplete="name">':''}<input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username" onkeydown="if(event.key===\'Enter\')$(\'#pw\').focus()"><input id="pw" type="password" placeholder="كلمة السر" autocomplete="${su?'new-password':'current-password'}" onkeydown="if(event.key===\'Enter\')doAuth()"><button id="ab" onclick="doAuth()">${su?'إنشاء الحساب':'دخول'}</button><div class="er" id="ae">${esc(S.msg)}</div><div class="sw" onclick="S.authMode='${su?'login':'signup'}';S.msg='';render()">${su?'عندي حساب، تسجيل الدخول':'مستخدم جديد؟ إنشاء حساب'}</div></div></div>`;
+}
+async function doAuth(){
+  const em=$('#em').value.trim(),pw=$('#pw').value,su=S.authMode==='signup',b=$('#ab'),e=$('#ae');
+  if(!em||!pw){e.textContent='اكتب البريد وكلمة السر';return}
+  b.disabled=true;e.textContent='';
+  const r=su?await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:($('#fn').value||'').trim()||em}}}):await sb.auth.signInWithPassword({email:em,password:pw});
+  b.disabled=false;
+  if(r.error){e.textContent=tr(r.error.message);return}
+  if(su&&!r.data.session){S.authMode='login';S.msg='تم إنشاء الحساب. أكّد بريدك من الرسالة اللي وصلتك ثم سجّل الدخول.';render();return}
+  S.user=r.data.user;S.loading=true;render();await loadAll();S.loading=false;render();
+}
+async function out(){await sb.auth.signOut();S.user=null;S.mems=[];S.cid=null;S.newco=false;S.msg='';render()}
+function newCoV(){
+  return `<div class="lg"><div class="box"><div class="lgo"><img src="${DEF_LOGO}" alt=""></div><h2>إنشاء شركة</h2><div class="ver">${S.mems.length?'شركة جديدة بيانات مستقلة تماماً':'ابدأ بإنشاء شركتك الأولى'}</div><input id="cn" placeholder="اسم الشركة"><select id="cc">${COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]} (${c[2]})</option>`).join('')}</select><button id="cb" onclick="createCo()">إنشاء</button>${S.mems.length?'<div class="sw" onclick="S.newco=false;render()">رجوع</div>':'<div class="sw" onclick="out()">تسجيل خروج</div>'}</div></div>`;
+}
+async function createCo(){
+  const n=$('#cn').value.trim(),c=$('#cc').value,cur=(COUNTRIES.find(x=>x[0]===c)||[])[2]||'KWD';
+  if(!n)return alert('اكتب اسم الشركة');
+  $('#cb').disabled=true;
+  const r=await sb.rpc('create_company',{p_name:n,p_country:c,p_currency:cur});
+  $('#cb').disabled=false;
+  if(err(r.error))return;
+  S.cid=r.data;S.newco=false;try{localStorage.setItem('cid',S.cid)}catch(e){}
+  await loadAll();S.tab='home';render();
+}
+async function switchCo(v){
+  if(v==='new'){S.newco=true;return render()}
+  S.cid=v;try{localStorage.setItem('cid',v)}catch(e){}
+  S.tab='home';S.pform=null;S.pe=null;S.re=null;await loadCompany();render();
+}
+function go(t){S.tab=t;S.pform=null;S.pe=null;S.re=null;render();if(t==='team'&&!S.team)loadTeam()}
+
+/* ===== الرئيسية ===== */
+function homeV(){
+  const co=CO(),M=CUR(),cn=(COUNTRIES.find(c=>c[0]===co.country)||[])[1]||co.country;
+  const done=['الحسابات والمصادقة','الشركات المتعددة','المستخدمون والأدوار والصلاحيات','إعدادات الشركة','المشاريع (أساسي)'],next=['الجهات والتصنيفات والخزائن','المصروفات والإيرادات','العقود والمقاولين','المستخلصات','BOQ والميزانيات','المشتريات والمخازن','التقارير وتصدير PDF/Excel'];
+  return `<div class="card"><b>${esc(co.name)}</b><div class="k">${esc(cn)} · ${co.currency} · دورك: ${esc((M.roles||{}).name||'')}</div></div><div class="g"><div class="card"><div class="k">المشاريع</div><div class="v">${S.P.length}</div></div><div class="card"><div class="k">الشركات اللي عندك</div><div class="v">${S.mems.length}</div></div></div><div class="card"><b>جاهز الآن</b>${done.map(d=>`<div class="ok">✓ ${d}</div>`).join('')}</div><div class="card"><b>الوحدات القادمة</b>${next.map(d=>`<div class="k">• ${d}</div>`).join('')}</div>`;
+}
+
+/* ===== المشاريع ===== */
+function projV(){
+  const f=S.pform;
+  return `${can('projects','create')?'<p><button onclick="pf()">إضافة مشروع</button></p>':''}${f?pformV():''}${S.P.map(p=>`<div class="card"><div class="row" style="border:0"><div><b>${esc(p.name)}</b><div class="k">${esc(p.code||'')} <span class="tag">${STAT[p.status]||p.status}</span>${p.location?' · '+esc(p.location):''}</div></div><div style="text-align:left"><div class="amt">${fmt(p.contract_value)}</div>${can('projects','edit')?`<a onclick="pf('${p.id}')">تعديل</a>`:''} ${can('projects','delete')?`<a class="no" onclick="pdel('${p.id}')">حذف</a>`:''}</div></div></div>`).join('')||'<div class="card k">لا توجد مشاريع بعد</div>'}`;
+}
+function pf(id){S.pform={id:id||null};render()}
+function pformV(){
+  const p=S.pform.id?S.P.find(x=>x.id===S.pform.id)||{}:{};
+  return `<div class="card"><label>اسم المشروع</label><input id="pn" value="${esc(p.name||'')}"><label>الكود</label><input id="pc" value="${esc(p.code||'')}"><label>الحالة</label><select id="ps">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${(p.status||'active')===k?'selected':''}>${v}</option>`).join('')}</select><label>قيمة العقد</label><input id="pv" type="number" step="0.001" inputmode="decimal" value="${p.contract_value??''}"><label>الموقع</label><input id="pl" value="${esc(p.location||'')}"><label>تاريخ البدء</label><input id="pd1" type="date" value="${p.start_date||''}"><label>تاريخ الانتهاء</label><input id="pd2" type="date" value="${p.end_date||''}"><p><button onclick="psave()">حفظ</button> <button class="s" onclick="S.pform=null;render()">إلغاء</button></p></div>`;
+}
+async function psave(){
+  const n=$('#pn').value.trim();if(!n)return alert('اكتب اسم المشروع');
+  const o={name:n,code:$('#pc').value.trim()||null,status:$('#ps').value,contract_value:parseFloat($('#pv').value)||0,location:$('#pl').value.trim()||null,start_date:$('#pd1').value||null,end_date:$('#pd2').value||null};
+  const id=S.pform.id,r=id?await sb.from('projects').update(o).eq('id',id):await sb.from('projects').insert({...o,company_id:S.cid});
+  if(err(r.error))return;S.pform=null;toast('تم الحفظ');await loadCompany();render();
+}
+async function pdel(id){
+  if(!confirm('حذف المشروع؟'))return;
+  const r=await sb.from('projects').update({deleted_at:new Date().toISOString()}).eq('id',id);
+  if(err(r.error))return;await loadCompany();render();
+}
+
+/* ===== المستخدمون والأدوار ===== */
+async function loadTeam(){
+  const c=S.cid;
+  const [m,r,i]=await Promise.all([sb.from('company_members').select('*, roles(*)').eq('company_id',c).order('created_at'),sb.from('roles').select('*').or('company_id.is.null,company_id.eq.'+c).order('created_at'),sb.from('invitations').select('*, roles(name)').eq('company_id',c).is('accepted_at',null)]);
+  if(err(m.error)||err(r.error))return;
+  const ids=(m.data||[]).map(x=>x.user_id),pr=ids.length?await sb.from('profiles').select('id,full_name').in('id',ids):{data:[]};
+  S.team={members:m.data||[],roles:r.data||[],inv:i.error?[]:(i.data||[]),names:Object.fromEntries((pr.data||[]).map(p=>[p.id,p.full_name]))};
+  render();
+}
+const roleOf=id=>(S.team.roles.find(r=>r.id===id)||{});
+function teamV(){
+  if(!S.team)return '<div class="card k">جاري التحميل...</div>';
+  const T=S.team;
+  const tabs=`<div class="tabs"><button class="${S.sub==='users'?'':'s'}" onclick="S.sub='users';S.pe=null;S.re=null;render()">المستخدمون</button><button class="${S.sub==='roles'?'':'s'}" onclick="S.sub='roles';S.pe=null;S.re=null;render()">الأدوار</button></div>`;
+  return tabs+(S.sub==='roles'?rolesV():usersV());
+}
+function usersV(){
+  const T=S.team,isOwner=(CUR().roles||{}).key==='owner';
+  if(S.pe)return peV();
+  const inv=can('members','create')?`<div class="card"><b>دعوة مستخدم</b><label>البريد الإلكتروني</label><input id="ie" type="email" style="direction:ltr;text-align:left"><label>الدور</label><select id="ir">${T.roles.filter(r=>r.key!=='owner'||isOwner).map(r=>`<option value="${r.id}" ${r.key==='employee'?'selected':''}>${esc(r.name)}</option>`).join('')}</select><p><button onclick="invite()">إرسال</button></p><div class="k">لو المستخدم مسجّل قبل كده بيتضاف علطول، ولو لا بيتضاف تلقائياً أول ما يسجّل بنفس البريد.</div></div>`:'';
+  return inv+`<div class="card">${T.members.map(m=>{const self=m.user_id===S.user.id,r=m.roles||{};return `<div class="row"><div><b>${esc(T.names[m.user_id]||'مستخدم')}</b>${self?' <span class="tag">أنت</span>':''}<div class="k">${esc(r.name||'')} ${m.active?'':'<span class="no">· معطّل</span>'}</div></div><div style="text-align:left">${!self&&can('members','edit')?`<a onclick="peOpen('${m.id}')">الصلاحيات</a> · <a onclick="mtoggle('${m.id}',${!m.active})">${m.active?'تعطيل':'تفعيل'}</a>`:''}${!self&&can('members','delete')?` · <a class="no" onclick="mdel('${m.id}')">إزالة</a>`:''}</div></div>`}).join('')}</div>${T.inv.length?`<div class="card"><b>دعوات معلّقة</b>${T.inv.map(i=>`<div class="row"><div>${esc(i.email)}<div class="k">${esc((i.roles||{}).name||'')}</div></div>${can('members','delete')?`<a class="no" onclick="idel('${i.id}')">إلغاء</a>`:''}</div>`).join('')}</div>`:''}`;
+}
+async function invite(){
+  const e=$('#ie').value.trim(),r=$('#ir').value;if(!e)return alert('اكتب البريد');
+  const x=await sb.rpc('invite_member',{cid:S.cid,p_email:e,p_role:r});
+  if(err(x.error))return;toast(x.data==='added'?'تمت الإضافة':'تم إرسال الدعوة');loadTeam();
+}
+async function mtoggle(id,v){const r=await sb.from('company_members').update({active:v}).eq('id',id);if(err(r.error))return;loadTeam()}
+async function mdel(id){if(!confirm('إزالة المستخدم من الشركة؟'))return;const r=await sb.from('company_members').delete().eq('id',id);if(err(r.error))return;loadTeam()}
+async function idel(id){const r=await sb.from('invitations').delete().eq('id',id);if(err(r.error))return;loadTeam()}
+/* مصفوفة الصلاحيات */
+function matrix(get,handler,mark,dis){
+  return `<div class="mx"><table><tr><th></th>${ACTS.map(a=>`<th>${a[1]}</th>`).join('')}</tr>${MODS.map(([m,n])=>`<tr><td>${n}</td>${ACTS.map(([a])=>`<td class="${mark&&mark(m,a)?'chg':''}"><input type="checkbox" ${get(m,a)?'checked':''} ${dis?'disabled':''} onchange="${handler}('${m}','${a}',this.checked)"></td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+function peOpen(id){const m=S.team.members.find(x=>x.id===id);S.pe={id,role_id:m.role_id,grants:JSON.parse(JSON.stringify(m.grants||{})),revokes:JSON.parse(JSON.stringify(m.revokes||{}))};render()}
+function peState(m,a){const r=roleOf(S.pe.role_id);if(r.key==='owner')return true;return inObj(S.pe.revokes,m,a)?false:(inObj(S.pe.grants,m,a)?true:inObj(r.permissions,m,a))}
+function peMark(m,a){return inObj(S.pe.grants,m,a)||inObj(S.pe.revokes,m,a)}
+function peSet(m,a,v){
+  const base=inObj(roleOf(S.pe.role_id).permissions,m,a),rm=o=>{if(o[m]){o[m]=o[m].filter(x=>x!==a);if(!o[m].length)delete o[m]}};
+  rm(S.pe.grants);rm(S.pe.revokes);
+  if(v&&!base)(S.pe.grants[m]=S.pe.grants[m]||[]).push(a);
+  if(!v&&base)(S.pe.revokes[m]=S.pe.revokes[m]||[]).push(a);
+}
+function peRole(v){S.pe.role_id=v;$('#mx').innerHTML=matrix(peState,'peSet',peMark,roleOf(v).key==='owner')}
+function peV(){
+  const m=S.team.members.find(x=>x.id===S.pe.id),isOwner=(CUR().roles||{}).key==='owner';
+  return `<div class="card"><b>${esc(S.team.names[m.user_id]||'مستخدم')}</b><label>الدور</label><select onchange="peRole(this.value)">${S.team.roles.filter(r=>r.key!=='owner'||isOwner).map(r=>`<option value="${r.id}" ${r.id===S.pe.role_id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><div class="k" style="margin:8px 0">الخانات الملوّنة بالأصفر معدّلة لهذا المستخدم عن دوره. العلامة = مسموح.</div><div id="mx">${matrix(peState,'peSet',peMark,roleOf(S.pe.role_id).key==='owner')}</div><p><button onclick="peSave()">حفظ</button> <button class="s" onclick="S.pe=null;render()">إلغاء</button></p></div>`;
+}
+async function peSave(){
+  const p=S.pe,r=await sb.from('company_members').update({role_id:p.role_id,grants:p.grants,revokes:p.revokes}).eq('id',p.id);
+  if(err(r.error))return;S.pe=null;toast('تم الحفظ');loadTeam();
+}
+/* الأدوار المخصصة */
+function rolesV(){
+  if(S.re)return reV();
+  const T=S.team;
+  return `${can('members','edit')?'<p><button onclick="reOpen()">دور جديد</button></p>':''}<div class="card">${T.roles.map(r=>`<div class="row"><div><b>${esc(r.name)}</b> ${r.is_system?'<span class="tag">جاهز</span>':''}<div class="k">${T.members.filter(m=>m.role_id===r.id).length} مستخدم</div></div><div>${!r.is_system&&can('members','edit')?`<a onclick="reOpen('${r.id}')">تعديل</a>`:''} ${!r.is_system&&can('members','delete')?`<a class="no" onclick="rdel('${r.id}')">حذف</a>`:''}</div></div>`).join('')}</div>`;
+}
+function reOpen(id){const r=id?roleOf(id):{};S.re={id:id||null,name:r.name||'',perms:JSON.parse(JSON.stringify(r.permissions||{}))};render()}
+const reGet=(m,a)=>inObj(S.re.perms,m,a);
+function reSet(m,a,v){const o=S.re.perms;o[m]=(o[m]||[]).filter(x=>x!==a);if(v)o[m].push(a);if(!o[m].length)delete o[m]}
+function reV(){return `<div class="card"><label>اسم الدور</label><input id="rn" value="${esc(S.re.name)}"><div class="k" style="margin:8px 0">العلامة = مسموح</div>${matrix(reGet,'reSet',null,false)}<p><button onclick="reSave()">حفظ</button> <button class="s" onclick="S.re=null;render()">إلغاء</button></p></div>`}
+async function reSave(){
+  const n=$('#rn').value.trim();if(!n)return alert('اكتب اسم الدور');
+  const row={name:n,permissions:S.re.perms},r=S.re.id?await sb.from('roles').update(row).eq('id',S.re.id):await sb.from('roles').insert({...row,company_id:S.cid,key:'c_'+Date.now().toString(36)});
+  if(err(r.error))return;S.re=null;toast('تم الحفظ');loadTeam();
+}
+async function rdel(id){if(!confirm('حذف الدور؟'))return;const r=await sb.from('roles').delete().eq('id',id);if(err(r.error))return;loadTeam()}
+
+/* ===== الإعدادات ===== */
+function setV(){
+  const co=CO(),s=S.st||{},ed=can('settings','edit'),cn=(COUNTRIES.find(c=>c[0]===co.country)||[])[1]||co.country,d=ed?'':'disabled';
+  return `<div class="card"><b>بيانات الشركة</b><div class="k">${esc(cn)} · العملة ${co.currency}</div><label>اسم الشركة</label><input id="sn" value="${esc(co.name)}" ${d}><label>الاسم القانوني</label><input id="sl" value="${esc(co.legal_name||'')}" ${d}><label>الهاتف</label><input id="sp" value="${esc(s.phone||'')}" ${d}><label>البريد</label><input id="se" value="${esc(s.email||'')}" ${d}><label>العنوان</label><input id="sa" value="${esc(s.address||'')}" ${d}><label>الرقم الضريبي</label><input id="st" value="${esc(s.tax_no||'')}" ${d}><label>السجل التجاري</label><input id="sc" value="${esc(s.commercial_reg||'')}" ${d}>${ed?'<p><button onclick="ssave()">حفظ</button></p>':''}</div>${ed?`<div class="card"><b>الشعار</b><div><img src="${s.logo||DEF_LOGO}" alt="" style="height:60px;margin:8px 0;display:block"></div><input type="file" accept="image/*" onchange="slogo(this)"></div>`:''}<div class="card"><b>الضرائب</b>${S.tax.map(t=>`<div class="row"><span>${esc(t.name)}</span><span>${t.rate}%${t.is_default?' · افتراضي':''}</span></div>`).join('')||'<div class="k">لا توجد</div>'}</div><p class="k">${VER}</p>`;
+}
+async function ssave(){
+  const n=$('#sn').value.trim();if(!n)return alert('اكتب اسم الشركة');
+  const a=await sb.from('companies').update({name:n,legal_name:$('#sl').value.trim()||null}).eq('id',S.cid);if(err(a.error))return;
+  const b=await sb.from('company_settings').update({phone:$('#sp').value.trim()||null,email:$('#se').value.trim()||null,address:$('#sa').value.trim()||null,tax_no:$('#st').value.trim()||null,commercial_reg:$('#sc').value.trim()||null}).eq('company_id',S.cid);if(err(b.error))return;
+  toast('تم الحفظ');await loadAll();render();
+}
+function slogo(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=async()=>{
+    const m=Math.min(1,400/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const u=await sb.from('company_settings').update({logo:c.toDataURL('image/png')}).eq('company_id',S.cid);
+    if(err(u.error))return;inp.value='';await loadCompany();render()};im.onerror=()=>alert('تعذّر قراءة الصورة');im.src=r.result};
+  r.readAsDataURL(f);
+}
+
+boot();
+</script>
+</body>
+</html>
