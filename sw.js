@@ -1,14 +1,14 @@
-/* Service worker بسيط: بيحدّث من الشبكة دايماً، ولو مفيش نت بيعرض آخر نسخة محفوظة من الصفحة. */
-const CACHE = 'erp-shell-v1';
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(r).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
-      return res;
-    }).catch(() => caches.match(r).then(m => m || caches.match('./')))
-  );
+/* Service worker - ERP المكتب. غيّر رقم النسخة عند كل تحديث لـ erp.html */
+const V='erp-v1.2.0';
+const SHELL=['./','erp.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=='GET'||u.origin!==location.origin)return; /* سوبابيس والخطوط والمكتبات تعدّي مباشرة */
+  if(r.mode==='navigate'){
+    e.respondWith(fetch(r).then(x=>{const k=x.clone();caches.open(V).then(c=>c.put('erp.html',k));return x}).catch(()=>caches.match('erp.html')));
+    return;
+  }
+  e.respondWith(caches.match(r).then(h=>{const n=fetch(r).then(x=>{if(x.ok){const k=x.clone();caches.open(V).then(c=>c.put(r,k))}return x}).catch(()=>h);return h||n}));
 });
